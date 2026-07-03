@@ -1,0 +1,9 @@
+# IDE & Agent Configs
+.idea/
+.vscode/
+.gemini/
+.agents/
+
+# System Files
+.DS_Store
+Thumbs.db

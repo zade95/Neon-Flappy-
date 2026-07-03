@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEON FLAP // Cyberpunk Arcade</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Fly through neon columns in a high-octane cyberpunk cityscape. Cyberpunk Flappy Bird with power-ups, audio synthesizer, skins, and local leaderboard.">
+  <meta name="theme-color" content="#0d0e15">
+  
+  <!-- Premium Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Style Sheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-container">
+    <!-- The Canvas for high-performance visual rendering -->
+    <canvas id="gameCanvas" width="480" height="640"></canvas>
+
+    <!-- HUD Layer -->
+    <div id="hud" class="ui-layer hidden">
+      <div class="hud-top">
+        <div class="score-container">
+          <span class="label">SCORE</span>
+          <span id="current-score" class="neon-text-blue">0</span>
+        </div>
+        <div class="audio-controls">
+          <button id="btn-audio-toggle" class="icon-button" title="Toggle Sound">
+            <svg id="svg-volume-on" viewBox="0 0 24 24" width="24" height="24">
+              <path fill="currentColor" d="M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,15.17 16.89,17.85 14,18.71V20.77C18,19.86 21,16.28 21,12C21,7.72 18,4.14 14,3.23M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.77 16.5,12M3,9V15H7L12,20V4L7,9H3Z" />
+            </svg>
+            <svg id="svg-volume-off" viewBox="0 0 24 24" width="24" height="24" class="hidden">
+              <path fill="currentColor" d="M12,4L9.91,6.09L12,8.18M19,12C19,14.88 17.39,17.38 15,18.6V20.66C18.6,19.35 21,15.96 21,12C21,9.08 19.35,6.54 17,5.27L15.46,6.81C17.55,7.87 19,9.76 19,12M4.27,3L3,4.27L7.73,9H3V15H7L12,20V13.27L16.25,17.53C15.58,18 14.83,18.37 14,18.57V20.63C15.38,20.37 16.65,19.69 17.72,18.78L19.73,20.79L21,19.53L4.27,3M12,4L7.88,8.12L12,12.24V4Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <!-- Power-Up Active Status Bars -->
+      <div id="powerups-active">
+        <div id="shield-timer" class="timer-bar hidden">
+          <div class="timer-label">SHIELD</div>
+          <div class="timer-progress-wrap">
+            <div id="shield-progress" class="timer-progress shield-bg"></div>
+          </div>
+        </div>
+        <div id="boost-timer" class="timer-bar hidden">
+          <div class="timer-label">HYPER</div>
+          <div class="timer-progress-wrap">
+            <div id="boost-progress" class="timer-progress boost-bg"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Start/Menu Overlay Screen -->
+    <div id="start-screen" class="ui-layer">
+      <div class="menu-box glass-panel">
+        <h1 class="game-title neon-text-pink animate-pulse">NEON FLAP</h1>
+        <p class="game-subtitle">CYBERPUNK ARCADE EDITION</p>
+        
+        <div class="start-instructions">
+          <button id="btn-start" class="btn btn-primary neon-btn-blue">LAUNCH SYSTEM</button>
+          <p class="control-tip">Press <span class="key">SPACEBAR</span> or <span class="key">TAP</span> to jump</p>
+        </div>
+
+        <div class="customization-section">
+          <h3>SELECT CORE SKIN</h3>
+          <div class="skin-selector">
+            <button class="skin-btn active" data-skin="neon-pink" style="--skin-color: var(--neon-pink)">
+              <span class="dot"></span> PINK
+            </button>
+            <button class="skin-btn" data-skin="neon-cyan" style="--skin-color: var(--neon-cyan)">
+              <span class="dot"></span> CYAN
+            </button>
+            <button class="skin-btn" data-skin="neon-lime" style="--skin-color: var(--neon-lime)">
+              <span class="dot"></span> LIME
+            </button>
+            <button class="skin-btn" data-skin="neon-gold" style="--skin-color: var(--neon-gold)">
+              <span class="dot"></span> GOLD
+            </button>
+          </div>
+        </div>
+
+        <div class="high-score-display">
+          <span>SYSTEM RECORD: </span>
+          <span id="best-score-display" class="neon-text-gold">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Screen -->
+    <div id="game-over-screen" class="ui-layer hidden">
+      <div class="menu-box glass-panel">
+        <h2 class="game-over-title neon-text-red">SYSTEM FAIL</h2>
+        <p class="game-over-subtitle">CONNECTION TERMINATED</p>
+
+        <div class="results-grid">
+          <div class="result-box">
+            <span class="label">SCORE</span>
+            <span id="final-score" class="neon-text-blue val">0</span>
+          </div>
+          <div class="result-box">
+            <span class="label">BEST</span>
+            <span id="game-over-best-score" class="neon-text-gold val">0</span>
+          </div>
+        </div>
+
+        <div class="leaderboard-section">
+          <h3>SYS.LEADERBOARD</h3>
+          <ol id="leaderboard-list">
+            <li><span class="rank">1.</span> <span class="score">0000</span></li>
+            <li><span class="rank">2.</span> <span class="score">0000</span></li>
+            <li><span class="rank">3.</span> <span class="score">0000</span></li>
+          </ol>
+        </div>
+
+        <div class="restart-controls">
+          <button id="btn-restart" class="btn btn-primary neon-btn-pink">REBOOT SYSTEM</button>
+          <p class="control-tip">Or press <span class="key">SPACE</span> to reboot</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio Synthesis Script -->
+  <script src="audio.js"></script>
+  <!-- Particle System Script -->
+  <script src="particles.js"></script>
+  <!-- Main Game Loop & Logic -->
+  <script src="game.js"></script>
+</body>
+</html>
